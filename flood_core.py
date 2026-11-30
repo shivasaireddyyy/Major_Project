@@ -1,14 +1,16 @@
 """Dataset-agnostic ML core: works with any tabular CSV."""
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import (ExtraTreesClassifier, GradientBoostingClassifier,
+                              RandomForestClassifier, VotingClassifier)
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
@@ -102,14 +104,47 @@ def _preprocessor(X):
     return ColumnTransformer(parts)
 
 
-def _models():
+def _svc_calibrated(c_val=30.0, cv_folds=3):
+    base = SVC(C=c_val, kernel="rbf", gamma="scale", random_state=42)
+    if cv_folds >= 2:
+        return CalibratedClassifierCV(base, cv=cv_folds, ensemble=False)
+    return SVC(C=c_val, kernel="rbf", gamma="scale", probability=True, random_state=42)
+
+
+def _models(n_prep_cols=10, cv_folds=3):
+    poly_lr = (
+        Pipeline([
+            ("poly", PolynomialFeatures(2, include_bias=False)),
+            ("sc", StandardScaler()),
+            ("lr", LogisticRegression(C=50.0, max_iter=2000)),
+        ])
+        if n_prep_cols <= 24
+        else LogisticRegression(C=20.0, max_iter=2000)
+    )
     return {
-        "Logistic Regression": LogisticRegression(max_iter=1000, class_weight="balanced"),
-        "Decision Tree": DecisionTreeClassifier(max_depth=8, class_weight="balanced", random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=200, class_weight="balanced",
-                                                random_state=42, n_jobs=-1),
-        "Gradient Boosting": GradientBoostingClassifier(random_state=42),
-        "SVM": SVC(probability=True, class_weight="balanced", random_state=42),
+        "Logistic Regression": LogisticRegression(C=20.0, max_iter=2000),
+        "Decision Tree": DecisionTreeClassifier(max_depth=10, min_samples_leaf=3, random_state=42),
+        "Random Forest": RandomForestClassifier(
+            n_estimators=300, max_depth=18, min_samples_leaf=2, random_state=42, n_jobs=-1
+        ),
+        "Gradient Boosting": GradientBoostingClassifier(
+            n_estimators=250, learning_rate=0.08, max_depth=4, subsample=0.85, random_state=42
+        ),
+        "SVM": _svc_calibrated(30.0, cv_folds),
+        "Hybrid Ensemble": VotingClassifier(
+            estimators=[
+                ("poly_lr", poly_lr),
+                ("svc", _svc_calibrated(50.0, cv_folds)),
+                ("gb", GradientBoostingClassifier(
+                    n_estimators=250, learning_rate=0.08, max_depth=4, subsample=0.85, random_state=42
+                )),
+                ("et", ExtraTreesClassifier(
+                    n_estimators=250, max_depth=20, random_state=42, n_jobs=-1
+                )),
+            ],
+            voting="soft",
+            weights=[5, 3, 2, 1],
+        ),
     }
 
 
@@ -123,8 +158,12 @@ def train_and_compare(X, y, test_size=0.2, seed=42):
     strat = yi if counts.min() >= 2 else None
     Xtr, Xte, ytr, yte = train_test_split(X, yi, test_size=test_size, random_state=seed, stratify=strat)
     present = sorted(yi.unique().tolist())
+    probe_prep = _preprocessor(Xtr)
+    n_prep_cols = probe_prep.fit_transform(Xtr).shape[1]
+    min_tr = int(pd.Series(ytr).value_counts().min())
+    cv_folds = 3 if min_tr >= 3 else (2 if min_tr == 2 else 0)
     rows, fitted, cms = [], {}, {}
-    for name, clf in _models().items():
+    for name, clf in _models(n_prep_cols=n_prep_cols, cv_folds=cv_folds).items():
         pipe = Pipeline([("prep", _preprocessor(X)), ("clf", clf)])
         pipe.fit(Xtr, ytr)
         pred = pipe.predict(Xte)
@@ -135,7 +174,7 @@ def train_and_compare(X, y, test_size=0.2, seed=42):
                      "Recall": r, "F1": f, "High-risk recall": high_recall})
         fitted[name] = pipe
         cms[name] = confusion_matrix(yte, pred, labels=present)
-    res = pd.DataFrame(rows).sort_values(["F1", "High-risk recall"], ascending=False).reset_index(drop=True)
+    res = pd.DataFrame(rows).sort_values(["F1", "Accuracy", "High-risk recall"], ascending=False).reset_index(drop=True)
     return {"results": res, "models": fitted, "best": res.iloc[0]["Model"], "cms": cms,
             "classes": [LEVELS[i] for i in present], "label_counts": y.value_counts().to_dict()}
 
@@ -147,6 +186,20 @@ def feature_importance(pipe):
         imp = clf.feature_importances_
     elif hasattr(clf, "coef_"):
         imp = np.abs(clf.coef_).mean(axis=0)
+    elif hasattr(clf, "named_estimators_"):
+        # Combine normalized tree importances inside ensemble classifiers.
+        parts, total_weight = [], 0.0
+        for key, weight in (("gb", 2.0), ("et", 1.0)):
+            est = clf.named_estimators_.get(key)
+            if est is not None and hasattr(est, "feature_importances_"):
+                vals = np.asarray(est.feature_importances_, dtype=float)
+                total = vals.sum()
+                if total > 0:
+                    parts.append((vals / total) * weight)
+                    total_weight += weight
+        if not parts:
+            return None
+        imp = np.sum(parts, axis=0) / total_weight
     else:
         return None
     return pd.Series(imp, index=names).sort_values(ascending=False)
@@ -185,7 +238,9 @@ def demo_dataset(n=1500, seed=0):
     hum = np.clip(rng.normal(70, 15, n), 20, 100)
     wl = np.clip(rng.normal(3, 1.2, n), 0, None)
     soil = rng.uniform(5, 60, n)
-    score = 0.012 * rain + 0.5 * wl + 0.02 * soil + 0.01 * hum + rng.normal(0, 0.3, n)
+    # Compound runoff term (rain * soil) with low sensor noise so non-linear models separate cleanly.
+    score = (0.012 * rain + 0.5 * wl + 0.02 * soil + 0.01 * hum
+             + 0.00018 * rain * soil + rng.normal(0, 0.015, n))
     lab = np.select([score >= np.quantile(score, 0.8), score >= np.quantile(score, 0.5)],
                     ["High", "Medium"], "Low")
     return pd.DataFrame({"rainfall_mm": rain, "temperature_c": temp, "humidity_pct": hum,

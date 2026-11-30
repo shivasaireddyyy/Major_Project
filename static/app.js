@@ -115,7 +115,7 @@ $("#trainBtn").onclick=e=>run(e.currentTarget,async()=>{
  if($("#q1")){body.q_low=+$("#q1").value/100;body.q_high=+$("#q2").value/100;}
  else{body.mapping={};$$(".mapSel").forEach(s=>body.mapping[s.dataset.v]=s.value);}
  const r=await post("/api/train",body);S.train=r;S.chosen=r.best;S.riskFor=null;
- renderStatus();closeScr("data");tab("insights");toast(`Trained 5 models · best: ${r.best}`);});
+ renderStatus();closeScr("data");tab("insights");toast(`Trained ${r.results.length} models · best: ${r.best}`);});
 
 /* ---------- insights ---------- */
 function renderInsights(){

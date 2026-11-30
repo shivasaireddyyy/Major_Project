@@ -14,7 +14,7 @@ Open http://localhost:8000 (on a phone on the same Wi-Fi: http://<your-pc-ip>:80
 | Tile | What it does |
 |---|---|
 | Set Region | Search any place or enter coordinates; loads nearby hospitals, shelters, schools from OpenStreetMap (or your own CSV) |
-| Load Data | Upload any CSV (or demo data); auto-detects target and features; trains and compares 5 models |
+| Load Data | Upload any CSV (or demo data); auto-detects target and features; trains and compares 6 models |
 | Check Flood Risk | Enter conditions (or fill from live weather), run: risk level, probability, rescue priority, recommendations, evacuation guidance |
 | Live Weather | Current conditions and 3-day rain totals (Open-Meteo) |
 | Govt Safe Houses | Nearby shelters, government-only or all (Govt / Likely-govt badges) |
