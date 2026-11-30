@@ -1,0 +1,31 @@
+[
+ {
+  "id": "3f59872c",
+  "ts": 1792733079,
+  "kind": "alert",
+  "level": "High",
+  "place": "17.9194, 78.6523",
+  "text": "FLOOD ALERT: High flood risk\nArea: 17.9194, 78.6523\nConfidence 100% | Rescue priority: Critical (90)\nMap: https://www.openstreetmap.org/?mlat=17.91940&mlon=78.65226#map=16/17.91940/78.65226\nTime: 2026-10-23 05:24 UTC\nFollow official instructions. Automated decision-support alert.",
+  "message": "FLOOD ALERT: High flood risk",
+  "status": "simulated",
+  "results": [
+   {
+    "name": "Shivasai Reddy Rekula",
+    "channel": "email",
+    "status": "simulated",
+    "detail": "Simulation mode: nothing was sent"
+   }
+  ]
+ },
+ {
+  "id": "a4956cd6",
+  "ts": 1792488488,
+  "kind": "prediction",
+  "level": "Low",
+  "place": "17.9193, 78.6522",
+  "text": "Low flood risk, priority Routine (13.7)",
+  "message": "Low flood risk, priority Routine (13.7)",
+  "status": "recorded",
+  "results": []
+ }
+]

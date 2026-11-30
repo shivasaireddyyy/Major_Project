@@ -1,0 +1,9 @@
+{
+ "auto_alert": true,
+ "alert_level": "High",
+ "auto_sos": true,
+ "sos_trigger": "critical",
+ "sos_stations": 5,
+ "cooldown_min": 15,
+ "emergency_number": "112"
+}

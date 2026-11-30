@@ -1,0 +1,56 @@
+[
+ {
+  "name": "DEMO Police Station A (sample)",
+  "type": "police",
+  "lat": 17.397,
+  "lon": 78.4767,
+  "phone": "+910000000021",
+  "email": "police.a@example.com",
+  "telegram_chat_id": ""
+ },
+ {
+  "name": "DEMO Police Station B (sample)",
+  "type": "police",
+  "lat": 17.363,
+  "lon": 78.5047,
+  "phone": "+910000000022",
+  "email": "",
+  "telegram_chat_id": ""
+ },
+ {
+  "name": "DEMO Fire Station A (sample)",
+  "type": "fire",
+  "lat": 17.393,
+  "lon": 78.5017,
+  "phone": "+910000000031",
+  "email": "",
+  "telegram_chat_id": "123456789"
+ },
+ {
+  "name": "DEMO Fire Station B (sample)",
+  "type": "fire",
+  "lat": 17.36,
+  "lon": 78.4667,
+  "phone": "+910000000032",
+  "email": "",
+  "telegram_chat_id": ""
+ },
+ {
+  "name": "DEMO Govt Hospital A (sample)",
+  "type": "hospital",
+  "lat": 17.379,
+  "lon": 78.4667,
+  "phone": "+910000000041",
+  "email": "",
+  "telegram_chat_id": ""
+ },
+ {
+  "name": "DEMO District Disaster Control Room (sample)",
+  "type": "other",
+  "lat": 17.411,
+  "lon": 78.4927,
+  "phone": "+910000000051",
+  "email": "control.room@example.com",
+  "telegram_chat_id": ""
+ }
+]
