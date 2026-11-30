@@ -1,5 +1,34 @@
 [
  {
+  "id": "18ccd7e3",
+  "ts": 1796023731,
+  "kind": "alert",
+  "level": "Low",
+  "place": "17.4564, 78.6668",
+  "text": "FLOOD ALERT: Low flood risk\nArea: 17.4564, 78.6668\nConfidence 100% | Rescue priority: Routine (10.2)\nNearest government safe house: DEMO Cyclone/Flood Shelter (sample) (17.4 km)\nMap: https://www.openstreetmap.org/?mlat=17.45642&mlon=78.66681#map=16/17.45642/78.66681\nTime: 2026-11-30 07:28 UTC\nFollow official instructions. Automated decision-support alert.",
+  "message": "FLOOD ALERT: Low flood risk",
+  "status": "simulated",
+  "results": [
+   {
+    "name": "Shivasai Reddy Rekula",
+    "channel": "email",
+    "status": "simulated",
+    "detail": "Simulation mode: nothing was sent"
+   }
+  ]
+ },
+ {
+  "id": "90347b5e",
+  "ts": 1796023686,
+  "kind": "prediction",
+  "level": "Low",
+  "place": "17.4564, 78.6668",
+  "text": "Low flood risk, priority Routine (10.2)",
+  "message": "Low flood risk, priority Routine (10.2)",
+  "status": "recorded",
+  "results": []
+ },
+ {
   "id": "3f59872c",
   "ts": 1792733079,
   "kind": "alert",
